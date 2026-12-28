@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>小尾巴 · Ad Hoc 签名直装</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#111b2e; --line:rgba(255,255,255,.08);
+    --text:#eef2ff; --sub:#9aa7bd; --green:#22c55e; --green2:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:520px;margin:0 auto;padding:28px 18px 48px}
+  .hero{display:flex;align-items:center;gap:14px;margin:14px 0 22px}
+  .icon{width:72px;height:72px;border-radius:18px;background:linear-gradient(145deg,#1e3a8a,#0ea5e9);
+    display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 10px 30px rgba(14,165,233,.35)}
+  .hero h1{font-size:22px;margin:0 0 4px}
+  .hero p{margin:0;color:var(--sub);font-size:13px}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;
+    background:linear-gradient(180deg,var(--green),var(--green2));color:#fff;
+    font-size:18px;font-weight:700;padding:16px 18px;border-radius:16px;
+    box-shadow:0 12px 28px rgba(34,197,94,.32);margin:18px 0 10px}
+  .btn:active{transform:scale(.985)}
+  .btn[aria-disabled="true"]{opacity:.4;pointer-events:none;filter:grayscale(.4)}
+  .hint{color:var(--sub);font-size:12px;text-align:center;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin:0 0 14px}
+  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .step{display:flex;gap:10px;font-size:14px;line-height:1.55;color:#dbe3f3;margin:0 0 12px}
+  .num{flex:0 0 22px;height:22px;border-radius:50%;background:rgba(59,130,246,.22);color:#93c5fd;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  b{color:#fff}
+  .foot{color:#64748b;font-size:11.5px;text-align:center;margin-top:22px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:rgba(15,23,42,.95);
+    color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;max-width:86vw;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="icon">📍</div>
+    <div>
+      <h1>小尾巴</h1>
+      <p>Ad Hoc 签名直装 · 已登记设备点按钮直接安装</p>
+    </div>
+  </div>
+
+  <a id="installBtn" class="btn" href="#" aria-disabled="true">点击安装 小尾巴</a>
+  <p class="hint" id="hintText">正在检查安装地址…</p>
+
+  <div class="card">
+    <h2>安装步骤</h2>
+    <div class="step"><span class="num">1</span><div>点上面的<b>「点击安装 小尾巴」</b>，弹窗选<b>「安装」</b>，回桌面等图标出现。</div></div>
+    <div class="step"><span class="num">2</span><div>首次打开若提示<b>「未受信任的开发者」</b>：<b>设置 → 通用 → VPN与设备管理 → 开发者 App → 点该证书 → 信任</b>，再回桌面打开。</div></div>
+    <div class="step"><span class="num">3</span><div>打开后填卡密激活；开始定位弹<b>「允许添加 VPN 配置」</b>点<b>允许</b>（防回弹 VPN 需要，只此一次）。</div></div>
+    <div class="step"><span class="num">4</span><div>不想用 VPN：点主界面右侧<b>盾牌按钮</b>（绿=开，灰=关）或在设置页关掉即可，不开 VPN 也能定位。</div></div>
+  </div>
+
+  <div class="card">
+    <h2>常见问题</h2>
+    <div class="step"><span class="num">·</span><div>弹<b>「无法安装」</b>：本包是 Ad Hoc 签名，只认<b>已登记 UDID</b> 的这台 iPhone。把 UDID 发给客服登记后，重新用新签名包安装。</div></div>
+    <div class="step"><span class="num">·</span><div>打开闪退 / 提示<b>「未受信任」</b>：回到第 2 步信任证书；仍不行说明描述文件到期，联系客服换新包。</div></div>
+    <div class="step"><span class="num">·</span><div>每台设备一年内只能登记给一个开发者账号；换机或新增设备都要先发 UDID。</div></div>
+  </div>
+
+  <div class="foot">小尾巴 iOS 16+ · Ad Hoc 签名直装</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = {
+  manifestUrl: "https://xuedaiyuan123.github.io/xwb-install/manifest.plist"
+};
+
+(function () {
+  const btn = document.getElementById("installBtn");
+  const hint = document.getElementById("hintText");
+  const toast = document.getElementById("toast");
+  function showToast(t) {
+    toast.textContent = t;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+  const configured = CONFIG.manifestUrl && CONFIG.manifestUrl.indexOf("REPLACE") === -1;
+  if (!configured) {
+    hint.textContent = "管理员还没填 manifest 地址（改 index.html 里的 CONFIG.manifestUrl）";
+    return;
+  }
+  const itms = "itms-services://?action=download-manifest&url=" + encodeURIComponent(CONFIG.manifestUrl);
+  btn.href = itms;
+  btn.removeAttribute("aria-disabled");
+  hint.textContent = "iPhone 上点一下即可安装（需在 Safari 打开本页）";
+
+  const ua = navigator.userAgent || "";
+  const inApp = /MicroMessenger|QQ\/|Weibo|DingTalk/i.test(ua);
+  const isiOS = /iPhone|iPad|iPod/i.test(ua);
+  btn.addEventListener("click", function (e) {
+    if (inApp) {
+      e.preventDefault();
+      showToast("微信/QQ 里不能直接装，请点右上角「…」→ 在浏览器中打开");
+      return;
+    }
+    if (!isiOS) {
+      e.preventDefault();
+      showToast("请用 iPhone 的 Safari 打开本页");
+      return;
+    }
+    showToast("正在请求安装…若没弹出，请确认已用 Safari 打开");
+  });
+})();
+</script>
+</body>
+</html>
